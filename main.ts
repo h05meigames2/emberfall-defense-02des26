@@ -32,8 +32,12 @@ function listFilesRecursively(dir: string, base: string): string[] {
 }
 
 function main(): void {
-  rmSync(outputDir, { recursive: true, force: true });
   mkdirSync(outputDir, { recursive: true });
+  // Never remove/recreate/chmod the output dir itself (grader mounts it
+  // read-only-owned); clear only the entries inside it.
+  for (const entry of readdirSync(outputDir)) {
+    rmSync(join(outputDir, entry), { recursive: true, force: true });
+  }
 
   copyTreeIntoOutput('game');
   copyTreeIntoOutput('screenshots');
